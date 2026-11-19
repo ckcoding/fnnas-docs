@@ -104,6 +104,12 @@
 
 本文记录开发文档和开放 API 的主要更新。最新更新在最上方。
 
+## 2026-11-19
+
+### 工具更新
+
+- fnpack 更新至 V1.3.3，支持在打包时对应用包进行签名。
+
 ## 2026-07-31
 
 本次更新新增开放 API 文档，用于说明应用如何通过前端 JS SDK 和后端 API 接入 fnOS 的开放能力。相关接口当前要求系统版本 `1.2.0401` 及以上，App 版本 `1.34.0` 及以上。
@@ -508,17 +514,17 @@ fi
 
 根据开发机系统下载对应版本：
 
-- Windows x86: fnpack-1.2.3-windows-amd64
-- Linux x86: fnpack-1.2.3-linux-amd64
-- Linux ARM: fnpack-1.2.3-linux-arm64
-- macOS Intel: fnpack-1.2.3-darwin-amd64
-- macOS Apple Silicon: fnpack-1.2.3-darwin-arm64
+- Windows x86: fnpack-1.3.3-windows-amd64
+- Linux x86: fnpack-1.3.3-linux-amd64
+- Linux ARM: fnpack-1.3.3-linux-arm
+- macOS Intel: fnpack-1.3.3-darwin-amd64
+- macOS Apple Silicon: fnpack-1.3.3-darwin-arm64
 
 Linux 或 macOS 可安装到系统路径：
 
 ```bash
-chmod +x fnpack-1.2.3-linux-amd64
-sudo mv fnpack-1.2.3-linux-amd64 /usr/local/bin/fnpack
+chmod +x fnpack-1.3.3-linux-amd64
+sudo mv fnpack-1.3.3-linux-amd64 /usr/local/bin/fnpack
 fnpack --help
 ```
 

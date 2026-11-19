@@ -8,17 +8,17 @@
 
 根据开发机系统下载对应版本：
 
-- Windows x86: fnpack-1.2.3-windows-amd64
-- Linux x86: fnpack-1.2.3-linux-amd64
-- Linux ARM: fnpack-1.2.3-linux-arm64
-- macOS Intel: fnpack-1.2.3-darwin-amd64
-- macOS Apple Silicon: fnpack-1.2.3-darwin-arm64
+- Windows x86: fnpack-1.3.3-windows-amd64
+- Linux x86: fnpack-1.3.3-linux-amd64
+- Linux ARM: fnpack-1.3.3-linux-arm
+- macOS Intel: fnpack-1.3.3-darwin-amd64
+- macOS Apple Silicon: fnpack-1.3.3-darwin-arm64
 
 Linux 或 macOS 可安装到系统路径：
 
 ```bash
-chmod +x fnpack-1.2.3-linux-amd64
-sudo mv fnpack-1.2.3-linux-amd64 /usr/local/bin/fnpack
+chmod +x fnpack-1.3.3-linux-amd64
+sudo mv fnpack-1.3.3-linux-amd64 /usr/local/bin/fnpack
 fnpack --help
 ```
 
