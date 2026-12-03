@@ -76,6 +76,7 @@
 - `TRIM_KERNEL_VERSION`：内核版本。
 - `TRIM_SYS_MACHINE_ID`：设备唯一标识。
 - `TRIM_SYS_LANGUAGE`：系统语言。
+- `TRIM_SYS_TIMEZONE`：系统时区，例如 Asia/Shanghai。Docker Compose 中可使用 ${TRIM_SYS_TIMEZONE}。该变量需要飞牛 fnOS 1.2.1200 及以上。
 
 系统变量适合用于诊断和兼容性检查。不要让实际行为与 `manifest` 声明的支持范围冲突。
 

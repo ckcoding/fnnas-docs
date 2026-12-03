@@ -8,22 +8,24 @@
 
 - [欢迎加入飞牛应用开发者平台](docs/guide.md)
 - [更新日志](docs/update-log.md)
+- [AI 辅助开发](docs/ai-guide.md)
 - [快速开始](docs/category/快速开始.md)
 - [开发指南](docs/category/开发指南.md)
 - [应用案例](docs/category/应用案例.md)
 - [开发工具](docs/category/开发工具.md)
+- [常见问题](docs/faq.md)
 - [准备工作](docs/quick-started/prerequisites.md)
 - [应用框架](docs/core-concepts/framework.md)
 - [fnpack](docs/cli/fnpack.md)
 - [创建应用](docs/quick-started/create-application.md)
 - [测试应用](docs/quick-started/test-application.md)
+- [应用签名](docs/quick-started/app-signing.md)
 - [上架应用](docs/quick-started/publish-application.md)
 - [Manifest](docs/core-concepts/manifest.md)
 - [环境变量](docs/core-concepts/environment-variables.md)
 - [应用权限](docs/core-concepts/privilege.md)
 - [应用资源](docs/core-concepts/resource.md)
 - [应用入口](docs/core-concepts/app-entry.md)
-- [index.cgi](docs/core-concepts/index-cgi.md)
 - [统一网关](docs/core-concepts/gateway-registration.md)
 - [用户向导](docs/core-concepts/wizard.md)
 - [应用依赖](docs/core-concepts/dependency.md)
@@ -96,13 +98,31 @@
 
 ---
 
-- 下一页: [快速开始](category/快速开始.md)
+- 下一页: [AI 辅助开发](ai-guide.md)
 
 ---
 
 ## 更新日志
 
 本文记录开发文档和开放 API 的主要更新。最新更新在最上方。
+
+## 2026-12-03
+
+### 工具更新
+
+- fnpack 更新至 V1.3.4，同步更新各平台下载链接和安装示例。
+
+## 2026-12-02
+
+### 主要变化
+
+- 新增 AI 辅助开发 页面，说明如何把开发文档和开放 API 提供给 AI 编程助手。
+- 新增 常见问题 页面，解答运行权限、GPU 访问、统一网关、平台架构和文件安全等常见问题。
+- 每个开发文档和开放 API 页面上方新增“复制给 AI”按钮，可复制当前页 Markdown 正文、代码示例和来源链接。
+- 移除 index.cgi 方案。静态页面和系统域名访问请使用 统一网关。
+- 应用入口 补充飞牛 App WebUI 容器配置，可通过 feature.app 设置导航栏、状态栏、背景色、屏幕方向和右上角菜单。该能力需要飞牛 App 1.36.0 及以上版本。
+- Manifest 的 service_port 支持向导变量和多个端口。需要飞牛 fnOS 1.2.1200 及以上。
+- 环境变量 补充 TRIM_SYS_TIMEZONE。需要飞牛 fnOS 1.2.1200 及以上。
 
 ## 2026-11-19
 
@@ -117,7 +137,7 @@
 ### 主要变化
 
 - 新增开放 API 文档，覆盖调用方式、授权与文件、页面能力和错误码。
-- 更新 llms.txt 和 llms-full.txt，补充开放 API 的文档索引和完整内容。
+- 更新 `llms.txt` 和 `llms-full.txt`，补充开放 API 的文档索引和完整内容。
 
 ### 开放 API
 
@@ -152,7 +172,7 @@
 
 ### 适用场景
 
-统一网关适合需要复用系统访问域名、接入 NAS 登录态、提供 API 或支持 WebSocket 的应用。简单静态页面或兼容已有包时，也可以继续使用 `index.cgi`。
+统一网关适合需要复用系统访问域名、接入 NAS 登录态、提供 API 或支持 WebSocket 的应用。独立服务访问可以使用端口服务。
 
 ## 2025-12-31
 
@@ -197,6 +217,50 @@
 
 ---
 
+## AI 辅助开发
+
+使用 AI 编程助手开发飞牛 fnOS 应用时，可以将相关文档作为上下文提供给它，帮助它依据实际接口和应用规范生成代码。
+
+## 复制当前页
+
+每个开发文档和开放 API 页面上方都有“复制给 AI”按钮。点击后会复制当前页的 Markdown 正文、代码示例和来源链接，可直接粘贴到对话中。
+
+## 提供文档索引
+
+把文档索引发给支持读取网页的 AI，按问题查阅开发文档和开放 API。打不开链接时，直接复制相关页面正文即可。
+
+[llms.txt文档索引，覆盖开发文档和开放 API，适合先让 AI 按问题查找相关页面](https://developer.fnnas.com/llms.txt)
+
+[llms-full.txt完整文档内容，文件较大，请按工具的上下文容量选择使用](https://developer.fnnas.com/llms-full.txt)
+
+## 提问示例
+
+将下面的模板补充完整后，连同相关文档一起发送给 AI：
+
+```text
+我要开发一个飞牛 fnOS 应用。
+应用目标：[描述核心功能]
+系统版本：[填写实际版本]
+运行方式：[原生应用 / Docker 应用]
+技术栈：[填写语言和框架]
+当前问题：[描述问题及预期结果]
+
+请先从文档索引找到相关规范，再给出实现：
+文档索引：[填写本站 llms.txt 的完整链接]
+
+请依据文档中的接口、权限和生命周期规则回答。
+不要假设未公开的接口可用；缺少信息时请指出需要确认的内容。
+```
+
+AI 生成的代码仍需在测试设备上验证，尤其应检查文件权限、数据清理和生命周期脚本行为。
+
+---
+
+- 上一页: [欢迎加入](guide.md)
+- 下一页: [快速开始](category/快速开始.md)
+
+---
+
 ## 快速开始
 
 跟随以下步骤，快速实现一个应用开发和测试发布
@@ -205,11 +269,12 @@
 - [准备工作](../quick-started/prerequisites.md): 在开发飞牛 fnOS 应用前，准备测试设备、开发机、访问权限和工具
 - [创建应用](../quick-started/create-application.md): 创建一个最小飞牛 fnOS 应用包
 - [测试应用](../quick-started/test-application.md): 安装并验证飞牛 fnOS 应用包
-- [上架应用](../quick-started/publish-application.md): 准备发布飞牛 fnOS 应用
+- [应用签名](../quick-started/app-signing.md): 申请开发者证书并使用 fnpack 签名应用包
+- [上架应用](../quick-started/publish-application.md): 通过开发者中心上传签名应用包、提交审核并发布上线
 
 ---
 
-- 上一页: [欢迎加入](../guide.md)
+- 上一页: [AI 辅助开发](../ai-guide.md)
 - 下一页: [准备工作](../quick-started/prerequisites.md)
 
 ---
@@ -225,7 +290,6 @@
 - [应用权限](../core-concepts/privilege.md): 定义应用运行用户和权限模型
 - [应用资源](../core-concepts/resource.md): 声明应用资源和系统集成
 - [应用入口](../core-concepts/app-entry.md): 定义用户打开和访问应用的方式
-- [index.cgi](../core-concepts/index-cgi.md): 通过 index.cgi 提供轻量 UI
 - [统一网关](../core-concepts/gateway-registration.md): 通过统一网关注册应用路由并使用网关鉴权
 - [用户向导](../core-concepts/wizard.md): 定义安装、升级、卸载和配置表单
 - [应用依赖](../core-concepts/dependency.md): 声明应用依赖
@@ -267,6 +331,96 @@
 
 - 上一页: [Docker 应用案例](../examples/docker.md)
 - 下一页: [fnpack](../cli/fnpack.md)
+
+---
+
+## 常见问题
+
+解答应用开发、权限模型和上架审核中的常见问题。
+
+## platform 填 x86、arm 还是 all？
+
+- x86：仅支持 x86_64 设备；不填时默认为 x86
+- arm：仅支持 aarch64（ARM64）设备
+- all：同时支持 x86_64 和 aarch64 设备
+
+填写 `all` 不会自动让应用兼容两种架构。原生应用需确保编译产物、依赖库及随包工具均支持两种架构，必要时分别提供对应产物，并在运行时选择。Docker 应用需确保使用的镜像支持 `linux/amd64` 和 `linux/arm64`，或按架构选择对应镜像，不能只提供单一架构镜像。
+
+如果同时包含两种架构的产物会导致应用包较大，建议分别打包为 `x86` 和 `arm` 版本，不使用 `all`，减少用户下载和存储开销。
+
+提交前请在对应架构上自行验证可安装、可运行，填写 `all` 时需分别验证两种架构，避免占用审核资源。字段说明见 [Manifest](core-concepts/manifest.md)。
+
+## 可以用 root 权限跑应用吗？
+
+强烈不建议。root 拥有系统最高权限，如果应用存在漏洞并被入侵，攻击者可能利用该权限读取或篡改用户数据、修改系统配置，甚至控制整台 NAS，扩大安全风险。
+
+应用应以独立的包用户运行，仅授予所需权限。配置 `run-as=root`，或 Web 服务、后台监听进程长期以 root 运行的应用不能上架。
+
+安装准备确需特权时，应将特权操作限制在必要范围，并在对外提供服务前降到包用户运行。配置方式见 [应用权限](core-concepts/privilege.md)。
+
+## 如何在非 root 权限下使用 GPU 硬件？
+
+GPU 访问通常由设备文件的权限控制，不需要让整个应用以 root 运行。可在 `config/privilege` 中保持包用户运行，并通过 `join-groups` 加入设备所需的用户组，例如：
+
+```json
+{
+  "defaults": {
+    "run-as": "package"
+  },
+  "join-groups": ["video", "render"]
+}
+```
+
+`video`、`render` 是常见示例，应根据目标设备的 GPU 设备文件（如 `/dev/dri/renderD128`）所属组和权限，只加入实际需要的组，并确认运行进程已获得对应的附加组。GPU 驱动和应用使用的硬件加速库也须匹配。
+
+Docker 应用还需将所需 GPU 设备提供给容器，并为容器内的非 root 进程配置对应的设备组权限；仅配置宿主机包用户的附加组并不足够。不要通过 `chmod 777` 或特权容器绕过权限问题。
+
+配置说明见 [应用权限](core-concepts/privilege.md#%E9%99%84%E5%8A%A0%E7%94%A8%E6%88%B7%E7%BB%84)。
+
+## 为什么建议应用增加鉴权？
+
+NAS 中通常存放着用户的照片、文档等私人数据。如果应用没有登录验证和权限检查，任何能够访问应用地址的人，都可能直接读取数据或执行操作。
+
+当用户通过端口映射、反向代理等方式将应用暴露到公网时，应用还可能被自动化扫描发现。免鉴权的文件接口或管理接口可能导致数据泄露、文件被篡改或删除，甚至被利用来执行危险操作。
+
+因此，应用应验证访问者身份，并检查其是否有权访问对应的数据或功能。确需使用独立端口提供服务时，也应自带鉴权，避免敏感接口免鉴权访问。
+
+## 统一网关是什么？
+
+统一网关是飞牛 fnOS 为应用提供的统一访问入口。用户可以通过 NAS 的访问地址加上应用路径（如 `/app/myapp`）访问应用，无需为应用单独开放端口。
+
+请求到达应用前，系统会先校验用户的 NAS 登录状态，再将请求和用户身份信息转发给应用。应用可以复用系统登录，减少用户重复登录和配置端口的操作，因此建议优先接入。
+
+网关负责校验用户是否已登录；应用仍需检查业务权限，例如用户只能访问自己的文件、管理功能仅对管理员开放。若应用同时保留独立端口，该端口也需要单独保护，避免绕过网关直接访问。
+
+接入方式见 [统一网关](core-concepts/gateway-registration.md)。
+
+## 有文件读写接口时要注意什么？
+
+所有接受用户路径的接口，都应在后端校验路径和权限，不能直接将请求参数传给文件读写、下载或删除操作。
+
+针对用户存储空间的接口，建议只接受系统实际存在的 `/vol*` 存储卷下的绝对路径，例如 `/vol1/...`，再限制到应用已获授权、且当前用户有权访问的目录。不能仅用 `startsWith('/vol')` 判断，否则 `/volume-fake/...` 等路径也可能通过。
+
+需要防范的常见绕过包括：
+
+- `../` 路径穿越： 如 /vol1/share/../../etc/passwd，原始路径有合法前缀，实际却指向卷外。
+- 编码绕过： 如 %2e%2e%2f 表示 ../。校验时应使用与实际文件操作一致的解码结果，避免校验后再次解码；不支持的编码应拒绝。
+- 目录前缀伪装： 授权目录为 /vol1/share 时，不能因此放行 /vol1/share-other，应按完整目录边界判断。
+- 符号链接绕过：/vol1/share/link 可能链接到 /etc 或其他用户目录，不能只检查表面路径。
+
+应先规范化路径，再校验实际目标是否位于允许的存储卷和授权目录内。新建文件时，应校验实际父目录和文件名；操作时还要防止目录或符号链接被并发替换。应用拥有文件访问权限，不代表当前用户也有权限，读、写、删除应分别检查。
+
+授权和权限检查方式见 [授权与文件](https://developer.fnnas.com/api/authorization/overview/)。
+
+## 可以用 inode 永久识别文件吗？
+
+不可以。inode 在不同文件系统或 Btrfs 子卷中可能重复，文件删除后也可能被复用。AI 生成代码时，可能将 `st_dev + inode` 直接用于长期记录；但设备号可能在重启后变化，导致文件仍在却被误判为丢失或被替换。
+
+如果需要跨重启识别文件所在的文件系统，请使用文件系统 UUID，Btrfs 还需区分子卷。UUID 不能单独识别文件，也不能替代文件校验和权限检查。
+
+---
+
+- 上一页: [appcenter-cli](cli/appcentercli.md)
 
 ---
 
@@ -337,6 +491,8 @@
 3. 使用 appcenter-cli 或应用中心安装并测试应用包
 
 ## 检查清单
+
+准备正式提交应用时，还需要申请并激活 [开发者中心](https://developer.fnnas.com/console) 账号，准备 OpenSSL 和支持签名的 fnpack，并完成 [应用签名](app-signing.md)。本地入门测试可以先使用 `--nosign` 打包；macOS 首次运行受阻时，参照 [允许执行指引](../cli/fnpack.md#macos-%E9%A6%96%E6%AC%A1%E8%BF%90%E8%A1%8C)。
 
 继续之前，请确认：
 
@@ -514,19 +670,39 @@ fi
 
 根据开发机系统下载对应版本：
 
-- Windows x86: fnpack-1.3.3-windows-amd64
-- Linux x86: fnpack-1.3.3-linux-amd64
-- Linux ARM: fnpack-1.3.3-linux-arm
-- macOS Intel: fnpack-1.3.3-darwin-amd64
-- macOS Apple Silicon: fnpack-1.3.3-darwin-arm64
+- Windows x86: fnpack-1.3.4-windows-amd64
+- Linux x86: fnpack-1.3.4-linux-amd64
+- Linux ARM: fnpack-1.3.4-linux-arm
+- macOS Intel: fnpack-1.3.4-darwin-amd64
+- macOS Apple Silicon: fnpack-1.3.4-darwin-arm64
 
 Linux 或 macOS 可安装到系统路径：
 
 ```bash
-chmod +x fnpack-1.3.3-linux-amd64
-sudo mv fnpack-1.3.3-linux-amd64 /usr/local/bin/fnpack
+chmod +x fnpack-1.3.4-linux-amd64
+sudo mv fnpack-1.3.4-linux-amd64 /usr/local/bin/fnpack
 fnpack --help
 ```
+
+## macOS 首次运行
+
+下载对应芯片架构的 fnpack 后，先赋予执行权限。假设文件已重命名为 `fnpack`，在文件所在目录执行：
+
+```bash
+chmod +x ./fnpack
+./fnpack --help
+```
+
+如果 macOS 提示无法验证 fnpack 是否包含恶意软件，或终端显示 `killed` 并出现系统拦截弹窗，可按以下步骤允许该文件运行：
+
+1. 确认文件来自本页官方链接，然后关闭提示窗口。
+2. 打开苹果菜单 → 系统设置（System Settings）→ 隐私与安全性（Privacy & Security）。
+3. 向下找到“fnpack 已被阻止”的提示，点击 仍要打开／允许仍然打开（Open Anyway / Allow Anyway）。
+4. 按系统提示认证并确认打开，再回到终端重新运行 ./fnpack --help 或之前的命令。
+
+如果没有出现该选项，可先重新运行一次 fnpack，再查看此设置页。按钮名称可能随 macOS 版本和界面语言不同而变化。
+
+`chmod +x` 解决文件执行权限问题，系统设置中的允许操作解决 macOS 对该下载文件的拦截，两者作用不同。这与 fnOS 应用包签名也是两套独立机制。只为确认来源可信的 fnpack 文件设置例外，无需关闭系统整体安全检查。参考 [Apple 官方说明](https://support.apple.com/en-us/102445)。
 
 ## 创建项目
 
@@ -587,6 +763,8 @@ myapp/
 
 ## 打包项目
 
+支持签名的 fnpack 默认使用开发者私钥和证书进行打包。正式发布前，请先完成 [应用签名](../quick-started/app-signing.md)。使用 `fnpack cert --help` 和 `fnpack build --help` 确认当前工具支持相关命令；旧版本不一定支持。
+
 在应用目录中执行：
 
 ```bash
@@ -599,6 +777,37 @@ fnpack build
 ```bash
 fnpack build --directory <path>
 ```
+
+指定私钥和证书：
+
+```bash
+fnpack build --key ./developer.key --cert ./developer.crt
+```
+
+仅用于本地调试的无签名包：
+
+```bash
+fnpack build --nosign
+```
+
+`--nosign` 生成的包不能提交上架。
+
+## 开发者证书
+
+首次导入私钥和证书：
+
+```bash
+fnpack cert import -key ./developer.key -crt ./developer.crt
+```
+
+同一私钥仅更新证书，以及查看本地状态：
+
+```bash
+fnpack cert import -crt ./developer.crt
+fnpack cert status
+```
+
+证书导入仅做本地校验。证书申请、私钥保管、注销及重新签发步骤见 [应用签名](../quick-started/app-signing.md)。
 
 ## 打包检查
 
@@ -631,7 +840,7 @@ fnpack build --directory <path>
 
 ## 创建应用
 
-创建名为 `HelloFnos` 的最小飞牛 fnOS 应用包。该包包含一个通过 `index.cgi` 访问的静态页面，因此不需要应用端口。
+创建名为 `HelloFnos` 的最小飞牛 fnOS 应用包。该包通过统一网关提供一个静态页面。
 
 ---
 
@@ -647,7 +856,8 @@ fnpack create HelloFnos
 - config/privilege：运行用户模式
 - app/www：静态文件
 - app/ui/config：桌面入口
-- app/ui/index.cgi：静态文件的 CGI 入口
+- app/server.py：通过 Unix Socket 提供静态文件
+- cmd/main：启动和停止应用服务
 
 ## 2. 添加静态页面
 
@@ -705,14 +915,17 @@ maintainer="Your Name"
 maintainer_url="https://example.com"
 source="thirdparty"
 platform="all"
-ctl_stop=false
+desktop_uidir=ui
+install_dep_apps=python312
+os_min_version=1.1.3100
+ctl_stop=true
 ```
 
 当前应用可适配不同设备架构，因此 `platform` 设置为 `all`。如果应用包含原生二进制或特定架构依赖，请将 `platform` 设置为支持的架构。
 
-`ctl_stop=false` 会隐藏启动和停止控制，因为当前应用只提供静态页面，不运行后台服务。
+`install_dep_apps=python312` 声明 Python 运行时。`os_min_version=1.1.3100` 是统一网关要求的最低系统版本。`ctl_stop=true` 表示应用有启动、停止和状态检查逻辑。
 
-全部字段请参考 [Manifest](../core-concepts/manifest.md)。
+全部字段请参考 [Manifest](../core-concepts/manifest.md) 和 [运行时环境](../core-concepts/runtime.md)。
 
 ## 4. 配置权限
 
@@ -747,7 +960,10 @@ ctl_stop=false
       "title": "Hello fnOS",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
-      "url": "/cgi/ThirdParty/HelloFnos/index.cgi/",
+      "protocol": "",
+      "gatewayPrefix": "/app/HelloFnos",
+      "gatewaySocket": "app.sock",
+      "url": "/app/HelloFnos",
       "allUsers": true
     }
   }
@@ -756,79 +972,164 @@ ctl_stop=false
 
 添加入口引用的图标文件，例如 `app/ui/images/icon_64.png` 和 `app/ui/images/icon_256.png`。
 
-CGI 入口不声明端口。服务类应用通常通过应用端口或统一网关暴露 UI。
+统一网关入口由 `gatewayPrefix` 和 `gatewaySocket` 决定。`protocol` 和 `port` 不参与统一网关路由。
 
-参考 [应用入口](../core-concepts/app-entry.md)。
+参考 [应用入口](../core-concepts/app-entry.md) 和 [统一网关](../core-concepts/gateway-registration.md)。
 
-## 6. 添加 CGI 入口
+## 6. 添加静态文件服务
 
-创建 `app/ui/index.cgi`：
+创建 `app/server.py`，把网关路径映射到 `www` 目录：
 
-**./app/ui/index.cgi**
+**./app/server.py**
+
+```python
+#!/usr/bin/env python3
+import os
+from http.server import SimpleHTTPRequestHandler
+from socketserver import ThreadingMixIn, UnixStreamServer
+
+PREFIX = os.environ.get("GATEWAY_PREFIX", "/app/HelloFnos")
+WWW_DIR = os.environ["WWW_DIR"]
+SOCKET_PATH = os.environ["SOCKET_PATH"]
+
+class Handler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        path = path.split("?", 1)[0].split("#", 1)[0]
+        if path.startswith(PREFIX):
+            path = path[len(PREFIX):] or "/"
+        if path.endswith("/"):
+            path += "index.html"
+        rel = os.path.normpath(path.lstrip("/"))
+        if rel.startswith(".."):
+            rel = "index.html"
+        return os.path.join(WWW_DIR, rel)
+
+class Server(ThreadingMixIn, UnixStreamServer):
+    daemon_threads = True
+
+if os.path.exists(SOCKET_PATH):
+    os.unlink(SOCKET_PATH)
+
+with Server(SOCKET_PATH, Handler) as httpd:
+    os.chmod(SOCKET_PATH, 0o666)
+    httpd.serve_forever()
+```
+
+服务监听 `app.sock`，只从应用自己的 `www` 目录提供文件。
+
+## 7. 添加启停脚本
+
+创建 `cmd/main`：
+
+**./cmd/main**
 
 ```bash
 #!/bin/bash
 
-BASE_PATH="/var/apps/HelloFnos/target/www"
-URI_NO_QUERY="${REQUEST_URI%%\?*}"
-REL_PATH="/"
+LOG_FILE="${TRIM_PKGVAR}/app.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
 
-case "$URI_NO_QUERY" in
-  *index.cgi*)
-    REL_PATH="${URI_NO_QUERY#*index.cgi}"
+export PATH=/var/apps/python312/target/bin:$PATH
+
+WWW_DIR="${TRIM_APPDEST}/www"
+SOCKET_PATH="${TRIM_APPDEST}/app.sock"
+GATEWAY_PREFIX="/app/HelloFnos"
+
+log_msg() {
+  echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"
+}
+
+check_process() {
+  local pid="$1"
+  kill -0 "$pid" 2>/dev/null
+}
+
+status_app() {
+  if [ -f "$PID_FILE" ]; then
+    local pid
+    pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    if [ -n "$pid" ] && check_process "$pid"; then
+      return 0
+    fi
+    rm -f "$PID_FILE"
+  fi
+
+  return 1
+}
+
+start_app() {
+  if status_app; then
+    return 0
+  fi
+
+  log_msg "Starting HelloFnos..."
+  WWW_DIR="$WWW_DIR" SOCKET_PATH="$SOCKET_PATH" GATEWAY_PREFIX="$GATEWAY_PREFIX" \
+    python3 "${TRIM_APPDEST}/server.py" >> "$LOG_FILE" 2>&1 &
+  echo "$!" > "$PID_FILE"
+}
+
+stop_app() {
+  log_msg "Stopping HelloFnos..."
+
+  if [ ! -f "$PID_FILE" ]; then
+    rm -f "$SOCKET_PATH"
+    return 0
+  fi
+
+  local pid
+  pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+
+  if [ -z "$pid" ] || ! check_process "$pid"; then
+    rm -f "$PID_FILE" "$SOCKET_PATH"
+    return 0
+  fi
+
+  kill -TERM "$pid" 2>> "$LOG_FILE" || true
+
+  local count=0
+  while check_process "$pid" && [ "$count" -lt 10 ]; do
+    sleep 1
+    count=$((count + 1))
+  done
+
+  if check_process "$pid"; then
+    kill -KILL "$pid" 2>> "$LOG_FILE" || true
+  fi
+
+  rm -f "$PID_FILE" "$SOCKET_PATH"
+}
+
+case "$1" in
+  start)
+    start_app
+    ;;
+  stop)
+    stop_app
+    ;;
+  status)
+    if status_app; then
+      exit 0
+    fi
+    exit 3
+    ;;
+  *)
+    echo "Unknown command: $1" > "$TRIM_TEMP_LOGFILE"
+    exit 1
     ;;
 esac
-
-if [ -z "$REL_PATH" ] || [ "$REL_PATH" = "/" ]; then
-  REL_PATH="/index.html"
-fi
-
-TARGET_FILE="${BASE_PATH}${REL_PATH}"
-
-if echo "$TARGET_FILE" | grep -q '\.\.'; then
-  echo "Status: 400 Bad Request"
-  echo "Content-Type: text/plain; charset=utf-8"
-  echo ""
-  echo "Bad Request"
-  exit 0
-fi
-
-if [ ! -f "$TARGET_FILE" ]; then
-  echo "Status: 404 Not Found"
-  echo "Content-Type: text/plain; charset=utf-8"
-  echo ""
-  echo "404 Not Found"
-  exit 0
-fi
-
-case "${TARGET_FILE##*.}" in
-  html|htm) mime="text/html; charset=utf-8" ;;
-  css) mime="text/css; charset=utf-8" ;;
-  js) mime="application/javascript; charset=utf-8" ;;
-  png) mime="image/png" ;;
-  jpg|jpeg) mime="image/jpeg" ;;
-  svg) mime="image/svg+xml" ;;
-  *) mime="application/octet-stream" ;;
-esac
-
-echo "Content-Type: $mime"
-echo ""
-cat "$TARGET_FILE"
 ```
 
-`BASE_PATH` 必须与安装后的应用路径一致。对于 `HelloFnos`，静态文件安装在 `/var/apps/HelloFnos/target/www`。
+脚本会启动 Python 服务，并让它监听 `${TRIM_APPDEST}/app.sock`。请使用环境变量定位安装路径，不要硬编码 `/var/apps/...`。
 
-参考 [index.cgi](../core-concepts/index-cgi.md)。
-
-## 7. 打包应用
+## 8. 打包应用
 
 在项目目录中运行 `fnpack`：
 
 ```bash
-fnpack build
+fnpack build --nosign
 ```
 
-将生成的 `.fpk` 文件安装到飞牛 fnOS 测试设备。
+本例使用支持 `--nosign` 的 fnpack 生成本地调试包。将生成的 `.fpk` 文件安装到飞牛 fnOS 测试设备；正式提交前，请按 [应用签名](app-signing.md) 配置证书并重新签名打包。
 
 ## 下一步
 
@@ -859,6 +1160,18 @@ fnpack build
 
 手动安装仅用于本地测试，不应作为公开分发方式。
 
+### 安装时的签名提示
+
+支持签名校验的系统在手动安装时会联网检查签名证书。不同系统版本的界面可能不同，最低支持版本请以对应系统发布说明为准。
+
+| 提示 | 排查方向 |
+| --- | --- |
+| 未经验证应用安全提示 | 应用包缺少可信签名，例如本地使用 `--nosign` 打包 |
+| 安装文件校验失败 | 检查签名证书是否有效、是否已注销，以及证书所有者与应用归属是否一致 |
+| 无法校验安装文件 | 检查设备网络及校验服务连接，恢复后重试 |
+
+本地调试时请核对包的来源并按系统提示操作；正式发布应使用有效开发者证书签名的包。证书准备和打包步骤见 [应用签名](app-signing.md)。本节的提示说明针对应用中心手动安装，不代表 `appcenter-cli` 提供相同的确认交互。
+
 ### 使用 appcenter-cli 安装
 
 适用于脚本化安装或 CI 流程。
@@ -887,15 +1200,15 @@ Hello fnOS 应用正在运行。
 
 如果入口无法打开，检查：
 
-- app/ui/config：入口 URL 应为 /cgi/ThirdParty/HelloFnos/index.cgi/
-- app/ui/index.cgi：BASE_PATH 应指向 /var/apps/HelloFnos/target/www
+- app/ui/config：gatewayPrefix 和 url 应为 /app/HelloFnos，gatewaySocket 应为 app.sock
+- cmd/main：服务应监听 ${TRIM_APPDEST}/app.sock
 - app/www/index.html：目标页面应存在于应用包中
 
 ## 3. 开发中重复测试
 
 修改应用包后：
 
-1. 运行 fnpack build
+1. 运行 fnpack build --nosign 生成本地调试包；验证正式发布包时，配置证书后运行 fnpack build
 2. 安装新的 .fpk 文件
 3. 再次打开桌面入口
 
@@ -908,27 +1221,140 @@ Hello fnOS 应用正在运行。
 ---
 
 - 上一页: [创建应用](create-application.md)
+- 下一页: [应用签名](app-signing.md)
+
+---
+
+## 应用签名
+
+正式提交应用前，需要使用当前开发者的有效证书签名 `.fpk`。本地调试可以使用 `fnpack build --nosign`，提交上架时应重新生成签名包。
+
+## 准备工具和账号
+
+准备 OpenSSL、支持 `cert` 和 `build --nosign` 的 [fnpack](../cli/fnpack.md)，并申请、激活 [开发者中心](https://developer.fnnas.com/console) 账号。可用下面的命令确认工具是否支持签名：
+
+```bash
+openssl version
+fnpack cert --help
+fnpack build --help
+```
+
+若命令不支持，请先获取支持签名的 fnpack 版本。现有下载链接对应的版本是否支持这些参数，请以该版本的帮助信息为准。
+
+## 1. 生成私钥和 CSR
+
+在用于保存签名材料的独立目录中执行：
+
+```bash
+openssl req -new -newkey rsa:2048 -nodes -keyout developer.key -out developer.csr -subj "/CN=fnOS Development/O=fnOS/OU=P1"
+```
+
+该命令一次生成 RSA 私钥 `developer.key` 和证书请求 `developer.csr`。`-subj` 已指定请求信息，不会再要求逐项填写；最终证书中的开发者身份由平台签发时写入。
+
+> [!WARNING]
+> `-nodes` 生成不带口令加密的私钥。请限制文件访问权限并妥善备份，只上传 `developer.csr`，不要上传 `developer.key`，也不要将私钥放进应用项目、代码仓库或 `.fpk` 包。已有签名材料时，请使用新目录，避免覆盖原私钥。
+
+Linux 和 macOS 可以进一步限制私钥权限：
+
+```bash
+chmod 600 developer.key
+```
+
+## 2. 申请并下载证书
+
+1. 登录开发者中心，进入开发者证书管理页面。
+2. 上传 developer.csr，由平台签发应用签名证书。
+3. 签发成功后下载证书，以下示例使用文件名 developer.crt。
+
+一个开发者同时最多拥有一张有效证书。下载的证书不包含私钥，需要与生成 CSR 时使用的私钥配套。
+
+## 3. 导入并检查证书
+
+在签名材料所在目录执行：
+
+```bash
+fnpack cert import -key ./developer.key -crt ./developer.crt
+fnpack cert status
+```
+
+导入时会在本地检查文件、私钥和证书格式、公钥是否匹配，以及证书用途和有效期等。`cert status` 可查看本地证书状态、有效期和文件位置。
+
+> [!NOTE]
+> 本地导入不做联网校验。导入成功不代表证书一定未注销，也不代表该证书属于当前上传账号或应用包名的所有者；上传和安装时仍会进行相应校验。
+
+同一私钥对应的新证书可仅更新证书文件：
+
+```bash
+fnpack cert import -crt ./developer.crt
+```
+
+如果重新签发时生成了新私钥，则需要同时导入新的私钥和证书。
+
+## 4. 签名打包
+
+进入应用项目目录，使用已导入的证书打包：
+
+```bash
+fnpack build
+```
+
+也可以显式指定签名文件路径：
+
+```bash
+fnpack build --key /path/to/developer.key --cert /path/to/developer.crt
+```
+
+fnpack 自动生成包内的 `META-INF/signature.json`、`META-INF/checksums.json` 和 `META-INF/developer.crt`，无需手工创建或修改。修改应用内容后，应重新打包签名。
+
+> [!WARNING]
+> `fnpack build --nosign` 跳过签名，仅用于本地调试。开发者中心不接受缺少可信签名、证书无效或已注销、签名证书不属于当前开发者的应用包。
+
+## 注销与重新签发
+
+私钥泄露或不再使用证书时，可在开发者中心注销证书。注销后，该证书不能用于新版本上架，手动安装时可能无法通过安全校验；已经发布的商店版本不受影响。
+
+重新签发时，请在新目录生成新的私钥和 CSR，不要复用已泄露或已注销证书对应的私钥。下载新证书后，同时导入新私钥和证书，再重新打包。
+
+## 常见问题
+
+| 情况 | 处理方式 |
+| --- | --- |
+| macOS 提示 fnpack 无法打开，或终端显示 `killed` | 先按 [macOS 首次运行指引](../cli/fnpack.md#macos-%E9%A6%96%E6%AC%A1%E8%BF%90%E8%A1%8C) 检查系统拦截；`killed` 也可能有其他原因 |
+| 证书或私钥未配置 | 首次导入时同时指定 `-key` 和 `-crt` |
+| 证书与私钥不匹配 | 使用生成该 CSR 的私钥及对应签发证书，不要混用不同批次文件 |
+| 证书已过期或已注销 | 在开发者中心处理证书后重新打包，不要继续使用旧包提交 |
+| 上传提示签名证书不一致 | 核对登录开发者账号、签名证书和应用归属 |
+
+签名完成后，重新 [测试应用](test-application.md)，然后继续 [上架应用](publish-application.md)。
+
+---
+
+- 上一页: [测试应用](test-application.md)
 - 下一页: [上架应用](publish-application.md)
 
 ---
 
 ## 上架应用
 
-提交应用到应用中心前，请准备发布材料，并在计划支持的环境中完成测试。
+完成开发、测试和 [应用签名](app-signing.md) 后，可以通过 [开发者中心](https://developer.fnnas.com/console) 提交应用。首次上架和后续版本更新都需要经过安装包解析、审核和发布。
 
 ---
 
-## 1. 提交方式
+## 1. 准备开发者账号和签名包
 
-开发者后台上线前，可以通过应用中心开发者先锋交流群提交应用。
+首次使用开发者中心时，提交账号申请，审核通过后，通过邮件中的激活链接完成账号激活。
 
-加入流程：
+按 [应用签名](app-signing.md) 配置开发者证书，在应用目录中执行：
 
-1. 加入任意飞牛粉丝群。可从 飞牛官网 进入，右上角关注飞牛，并在 微信群 分类中扫码加入。
-2. 在群内联系飞牛社区主理人，加入应用中心开发者先锋交流群。
-3. 根据工作人员指引提交应用信息、应用包和测试材料。
+```bash
+fnpack cert status
+fnpack build
+```
 
-开发者后台上线后，请以后续平台流程为准。
+请测试最终签名包，避免测试后修改内容却未重新打包。
+
+> [!WARNING]
+> 上传的应用包需要使用当前开发者的有效证书签名。缺少可信签名、证书无效或已注销、签名证书不属于当前开发者时，安装包处理会失败，不能进入审核。`--nosign` 仅用于本地调试。
 
 ## 2. 准备发布材料
 
@@ -936,13 +1362,13 @@ Hello fnOS 应用正在运行。
 
 准备 `manifest` 之外的发布材料：
 
-- 通过 fnpack 生成的最终 .fpk 包
+- 通过 fnpack 生成的最终签名 .fpk 包
 - 应用图标
 - 截图
 
 截图应展示真实应用界面和核心流程，不应使用占位页面或开发阶段的临时设计图。
 
-## 3. 发布前测试
+## 3. 验证最终应用包
 
 不要只依赖一次成功安装。请在计划支持的飞牛 fnOS 版本和硬件架构上测试应用。
 
@@ -956,18 +1382,50 @@ Hello fnOS 应用正在运行。
 
 如果应用依赖外部服务、数据库、硬件设备或大模型，也需要测试依赖不可用、配置错误或资源不足时的表现。
 
-## 下一步
+## 4. 创建应用并上传
+
+首次上架时，在开发者中心创建应用；更新已有应用时，进入对应应用的新版本页面。
+
+上传目标平台的 `.fpk` 后，等待上传和解析完成。一次可提交多个平台的包，也可以只提交一个平台。请核对解析后的平台、版本、应用介绍和系统要求，确保包名与当前应用一致。
+
+解析失败的包不会进入审核队列。根据页面原因处理缺失文件、包名不一致或签名问题，重新打包并上传。不要通过修改签名包内部文件修复问题。
+
+## 5. 提交审核
+
+至少一个平台的安装包解析成功后，补充商店截图、确认开发者展示信息并填写审核说明，再提交审核。
+
+审核说明用于向审核人员解释本次提交，可说明核心功能、验证步骤、依赖条件和更新内容，不作为商店介绍展示。应用介绍和更新说明应在包内准备好。
+
+提交后可在开发者中心查看进度，审核结果也会通过邮件通知。审核期间本次提交内容不可编辑；需要修改时，以当前状态允许的操作为准。审核未通过时，查看原因、完成修改后重新提交，已上架的正式版本不受影响。
+
+## 6. 发布上线及后续更新
+
+> [!NOTE]
+> 审核通过后，版本进入待发布状态，并不代表已经正式上架。准备就绪后，在开发者中心执行“发布上线”，该版本才会面向所有用户开放。
+
+待发布期间如需修改安装包，应撤销版本，修改后重新提交审核。正式发布后更新应用时，重新签名打包并上传新版本，重复上传、审核和发布流程。
+
+## 上架前检查清单
+
+- 使用当前开发者的有效证书签名，未使用 --nosign
+- 应用包名、平台、版本和系统要求正确
+- 最终签名包已完成安装、升级及卸载等测试
+- 商店介绍、截图和更新说明与实际功能一致
+- 已填写审核说明，并准备好审核通过后的发布安排
+
+## 相关文档
 
 回顾打包和测试文档：
 
 - 创建应用
 - 测试应用
 - Manifest
+- 应用签名
 - fnpack
 
 ---
 
-- 上一页: [测试应用](test-application.md)
+- 上一页: [应用签名](app-signing.md)
 - 下一页: [开发指南](../category/开发指南.md)
 
 ---
@@ -1035,6 +1493,18 @@ Hello fnOS 应用正在运行。
 - `checkport`：控制飞牛 fnOS 是否在启动应用前检查端口，默认值为 true。
 
 不监听固定端口的应用可以省略 `service_port`，或在适合的情况下设置 `checkport=false`。
+
+飞牛 fnOS `1.2.1200` 及以上支持在 `service_port` 中填写多个端口，以及使用向导变量。使用这些能力时，请设置 `os_min_version=1.2.1200`。
+
+多个端口用英文逗号分隔。启动前会检查声明的全部端口，任一端口被占用时，应用无法启动。
+
+通过向导让用户填写端口时，可以写成 `${wizard_port}`，系统仍会在启动前做端口检查。
+
+**manifest**
+
+```ini
+service_port=${wizard_http_port},${wizard_https_port}
+```
 
 ## 授权
 
@@ -1159,6 +1629,7 @@ checkport=false
 - `TRIM_KERNEL_VERSION`：内核版本。
 - `TRIM_SYS_MACHINE_ID`：设备唯一标识。
 - `TRIM_SYS_LANGUAGE`：系统语言。
+- `TRIM_SYS_TIMEZONE`：系统时区，例如 Asia/Shanghai。Docker Compose 中可使用 ${TRIM_SYS_TIMEZONE}。该变量需要飞牛 fnOS 1.2.1200 及以上。
 
 系统变量适合用于诊断和兼容性检查。不要让实际行为与 `manifest` 声明的支持范围冲突。
 
@@ -1496,7 +1967,7 @@ Docker 项目适合多服务应用、依赖数据库或缓存的应用，以及�
 
 应用入口定义用户如何从飞牛 fnOS 打开应用，常用于注册桌面图标和注册文件打开方式。默认情况下，入口配置写在 `app/ui/config` 中。
 
-一个应用可以为不同用户任务提供一个或多个入口。本文使用端口服务作为示例，说明如何注册桌面图标，以及如何注册文件打开方式。CGI 和统一网关访问请参考 [index.cgi](index-cgi.md) 和 [统一网关](gateway-registration.md)。
+一个应用可以为不同用户任务提供一个或多个入口。本文使用端口服务作为示例，说明如何注册桌面图标，以及如何注册文件打开方式。统一网关访问请参考 [统一网关](gateway-registration.md)。
 
 ## 入口文件
 
@@ -1541,6 +2012,7 @@ myapp/
     - control.accessPerm=editable：用户可以编辑该设置。
     - control.accessPerm=readonly：用户可以查看但不能编辑。
     - control.accessPerm=hidden：隐藏该设置。
+- `feature.app`：飞牛 App 打开该入口时的 WebUI 容器样式。仅飞牛 App 1.36.0 及以上版本生效。
 
 ## 注册桌面图标
 
@@ -1566,9 +2038,62 @@ myapp/
 
 需要在飞牛 fnOS 桌面窗口内打开应用时，使用 `iframe`。需要完整浏览器能力时，使用 `url`。
 
-## 可见性示例
+## App WebUI 容器
 
-如果某个入口只应对管理员可见，可以使用 `allUsers=false` 和 `control.accessPerm=readonly`：
+在飞牛 App 中打开应用入口时，可以通过 `feature.app` 配置 WebUI 容器的初始样式，例如导航栏、状态栏、背景色、屏幕方向和右上角菜单项。
+
+该能力仅在飞牛 App `1.36.0` 及以上版本生效。桌面端 Web 宿主，以及更早的 App 版本，会忽略这些字段并继续使用默认容器样式。
+
+**app/ui/config**
+
+```json
+{
+  ".url": {
+    "myapp.main": {
+      "title": "My App",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "http",
+      "port": "8080",
+      "url": "/",
+      "allUsers": true,
+      "feature": {
+        "app": {
+          "navigationStyle": "custom",
+          "navigationBarTextStyle": "white",
+          "navigationBarBackgroundColor": "111111",
+          "statusBarStyle": "default",
+          "backgroundColor": "111111",
+          "pageOrientation": "portrait",
+          "desktopMode": "auto",
+          "hideCopyLink": true
+        }
+      }
+    }
+  }
+}
+```
+
+`feature.app` 中的字段：
+
+| 字段 | 可选值 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `navigationStyle` | `default` / `custom` | `default` | 导航栏样式。`default` 显示标题和背景色。`custom` 隐藏默认导航栏内容和后退按钮，只保留右上角菜单，适合应用自行绘制页面顶栏。 |
+| `navigationBarTextStyle` | `auto` / `black` / `white` | `auto` | 导航栏文字、图标和状态栏前景色。`auto` 跟随 App 主题。`black` 为深色文字。`white` 为浅色文字。 |
+| `navigationBarBackgroundColor` | `auto` / `RRGGBB` | `auto` | 导航栏背景色。`auto` 跟随 App 主题。自定义颜色使用 6 位十六进制，例如 `111111`。 |
+| `statusBarStyle` | `default` / `hidden` | `default` | 状态栏显示方式。`hidden` 隐藏状态栏。 |
+| `backgroundColor` | `auto` / `RRGGBB` | `auto` | 页面容器背景色，用于页面加载前、透明区域和弹性滚动露出的宿主背景。`auto` 跟随 App 主题。 |
+| `pageOrientation` | `auto` / `portrait` / `landscape` | `auto` | 手机屏幕方向。`auto` 允许横竖屏自适应。`portrait` 锁定竖屏。`landscape` 锁定横屏。平板固定为自适应。 |
+| `desktopMode` | `auto` / `true` / `false` | `auto` | 是否在右上角菜单中提供“请求桌面模式”。`auto` 允许用户切换，默认非桌面模式，并记住上次选择。`true` 固定桌面模式。`false` 固定非桌面模式。后两者都会隐藏该菜单项。 |
+| `hideCopyLink` | `true` / `false` | `false` | 是否隐藏右上角菜单中的“复制链接”。`false` 时仍会按原有规则显示，例如 fnid 登录时会隐藏。 |
+
+未声明的字段使用默认值。颜色值不要带 `#` 前缀。
+
+应用使用 `navigationStyle: custom` 自行绘制顶栏时，请确认当前运行在支持该能力的飞牛 App 中。更早的 App 仍会显示原生导航栏。
+
+## 限制仅管理员可见
+
+需要把入口限制为仅管理员可见时，同时设置 `allUsers=false` 和 `control.accessPerm=readonly`。普通用户看不到该入口，管理员可以查看但无法在应用设置中修改可见性。
 
 **app/ui/config**
 
@@ -1621,6 +2146,8 @@ myapp/
 http://localhost:8080/edit?path=/vol1/Users/admin/Documents/example.txt
 ```
 
+如果应用同时在 `config/resource` 中声明了 `trim.file.userAccess`，用户从文件管理器通过该入口打开文件时，系统会自动完成对该文件的个人授权，应用可以直接使用返回的路径访问文件。授权声明和后续查询方式见 [用户个人授权路径](https://developer.fnnas.com/api/authorization/user-access/)。
+
 请将文件路径视为用户输入。读取或修改文件前，需要验证访问权限。
 
 ## 访问模型
@@ -1628,7 +2155,6 @@ http://localhost:8080/edit?path=/vol1/Users/admin/Documents/example.txt
 本文使用端口服务作为示例，因为它最适合展示桌面入口和文件入口的基础定义方式。
 
 - 端口服务：入口打开应用自己的服务端口。这种方式和 NAS 用户登录态无关，适合独立服务。
-- CGI：当应用需要一个轻量入口，并在系统访问域名下通过 NAS 登录态校验访问时，参考 index.cgi。
 - 统一网关：当应用需要复用系统访问域名、支持 WebSocket，或获取网关提供的用户上下文时，参考 统一网关。
 
 ## 入口设计
@@ -1643,133 +2169,6 @@ http://localhost:8080/edit?path=/vol1/Users/admin/Documents/example.txt
 ---
 
 - 上一页: [应用资源](resource.md)
-- 下一页: [index.cgi](index-cgi.md)
-
----
-
-## index.cgi
-
-`index.cgi` 是一种基于 CGI 的轻量入口。应用提供可执行的 `app/ui/index.cgi` 文件，用户打开配置好的 CGI URL 时，飞牛 fnOS 会调用该文件。
-
-对于 CGI 入口，`protocol` 和 `port` 会被忽略。请求会沿用当前访问域名，直接按配置的路径访问。飞牛 fnOS 会在调用 CGI 入口前校验 NAS 用户登录态。
-
-## 适用场景
-
-`index.cgi` 适合简单静态页面，或需要兼容轻量包的场景。CGI 只处理普通 HTTP 请求，不支持 WebSocket。
-
-当应用需要后台进程、WebSocket、流式响应、长时间请求、高流量 API 或复杂 API 时，请使用端口服务或统一网关。
-
-## 入口配置
-
-CGI 入口通常使用以下路径：
-
-```text
-/cgi/ThirdParty/{appname}/index.cgi/
-```
-
-示例：
-
-**app/ui/config**
-
-```json
-{
-  ".url": {
-    "HelloFnos.Application": {
-      "title": "Hello fnOS",
-      "icon": "images/icon_{0}.png",
-      "type": "iframe",
-      "protocol": "http",
-      "port": "8080",
-      "url": "/cgi/ThirdParty/HelloFnos/index.cgi/",
-      "allUsers": true
-    }
-  }
-}
-```
-
-CGI 请求会使用当前访问域名和配置的 `url` 路径。`protocol` 和 `port` 不参与 CGI 路由。
-
-## 文件位置
-
-将可执行 CGI 文件放在 UI 目录中：
-
-```text
-app/ui/index.cgi
-```
-
-打包工具会在打包过程中处理可执行权限。如果在设备上手动测试，请确认该文件可以执行。
-
-## 静态文件示例
-
-以下示例会将 `index.cgi` 后面的请求路径映射到已安装的 `www` 目录。
-
-这只是静态文件服务的一种实现方式。应用也可以根据自己的路由需求实现不同的 CGI 逻辑。
-
-**app/ui/index.cgi**
-
-```bash
-#!/bin/bash
-
-BASE_PATH="/var/apps/HelloFnos/target/www"
-URI_NO_QUERY="${REQUEST_URI%%\?*}"
-REL_PATH="/"
-
-case "$URI_NO_QUERY" in
-  *index.cgi*)
-    REL_PATH="${URI_NO_QUERY#*index.cgi}"
-    ;;
-esac
-
-if [ -z "$REL_PATH" ] || [ "$REL_PATH" = "/" ]; then
-  REL_PATH="/index.html"
-fi
-
-TARGET_FILE="${BASE_PATH}${REL_PATH}"
-
-if echo "$TARGET_FILE" | grep -q '\.\.'; then
-  echo "Status: 400 Bad Request"
-  echo "Content-Type: text/plain; charset=utf-8"
-  echo ""
-  echo "Bad Request"
-  exit 0
-fi
-
-if [ ! -f "$TARGET_FILE" ]; then
-  echo "Status: 404 Not Found"
-  echo "Content-Type: text/plain; charset=utf-8"
-  echo ""
-  echo "404 Not Found"
-  exit 0
-fi
-
-case "${TARGET_FILE##*.}" in
-  html|htm) mime="text/html; charset=utf-8" ;;
-  css) mime="text/css; charset=utf-8" ;;
-  js) mime="application/javascript; charset=utf-8" ;;
-  png) mime="image/png" ;;
-  jpg|jpeg) mime="image/jpeg" ;;
-  svg) mime="image/svg+xml" ;;
-  *) mime="application/octet-stream" ;;
-esac
-
-echo "Content-Type: $mime"
-echo ""
-cat "$TARGET_FILE"
-```
-
-## 安全注意事项
-
-请将每个请求路径都视为用户输入。
-
-- 拒绝 .. 等目录穿越路径。
-- 只从预期的应用目录提供文件。
-- 对缺失或非法文件返回明确状态码。
-- 不要直接执行来自请求参数的命令。
-- 不要将请求路径拼接到 shell 命令中执行。
-
----
-
-- 上一页: [应用入口](app-entry.md)
 - 下一页: [统一网关](gateway-registration.md)
 
 ---
@@ -1778,20 +2177,18 @@ cat "$TARGET_FILE"
 
 统一网关为应用提供飞牛 fnOS 访问域名下的稳定系统 URL。发送到网关路径的请求会先由飞牛 fnOS 校验，再转发到应用本地 Unix Socket。
 
-当应用需要复用系统访问域名，同时运行长期服务、支持 WebSocket 或提供 API 时，可以使用统一网关。独立服务访问仍然可以使用端口服务，小型静态页面或简单包兼容场景也可以使用 `index.cgi`。
+当应用需要复用系统访问域名，同时运行长期服务、支持 WebSocket 或提供 API 时，可以使用统一网关。独立服务访问仍然可以使用端口服务。
 
 ## 选择访问模型
 
-| 能力 | `index.cgi` | 统一网关 |
+| 能力 | 端口服务 | 统一网关 |
 | --- | --- | --- |
-| 简单静态页面 | 适合 | 支持 |
-| 常驻服务 | 不推荐 | 适合 |
-| WebSocket | 不支持 | 支持 |
-| NAS 登录态 | 调用 CGI 前校验 | 转发到服务前校验，并提供用户 Header |
-| 性能 | 每次请求启动 CGI 进程 | 转发到长期运行的服务 |
-| 代码适配成本 | 静态页面或简单包通常改造较少 | 服务需要适配网关路由和鉴权 |
-| 运行方式 | 每次请求启动 CGI 进程 | 转发到应用服务 |
-| 常见路径 | `/cgi/ThirdParty/{appname}/index.cgi/` | `/app/{appname}` |
+| 简单静态页面 | 支持 | 适合 |
+| 常驻服务 | 适合 | 适合 |
+| WebSocket | 适合 | 适合 |
+| NAS 登录态 | 不接入 | 转发到服务前校验，并提供用户 Header |
+| 访问地址 | 应用独立端口 | `/app/{appname}` |
+| 常见场景 | 独立服务、不需要系统登录态 | 复用系统域名、API、WebSocket |
 
 当应用需要暴露自己的独立服务端口，且不需要接入 NAS 登录态时，可以使用端口服务。
 
@@ -1955,7 +2352,7 @@ OAuth 回调等公开回调路径应保持窄而明确。未鉴权路径只开�
 
 ---
 
-- 上一页: [index.cgi](index-cgi.md)
+- 上一页: [应用入口](app-entry.md)
 - 下一页: [用户向导](wizard.md)
 
 ---
@@ -3115,8 +3512,10 @@ run("npm install --omit=dev", outDir);
 emptyDir(packServerDir);
 fs.cpSync(outDir, packServerDir, { recursive: true });
 
-run(`fnpack build --directory ${packDir}`);
+run(`fnpack build --nosign --directory ${packDir}`);
 ```
+
+此脚本使用支持 `--nosign` 的 fnpack 生成本地调试包。正式发布时，请按 [应用签名](../quick-started/app-signing.md) 配置证书，并移除打包命令中的 `--nosign`。
 
 执行构建：
 
@@ -3306,6 +3705,7 @@ Compose 文件可以使用飞牛 fnOS 提供的环境变量。常用变量包括
 - TRIM_APPDEST：应用安装后的目标目录。
 - TRIM_PKGVAR：应用运行时数据目录。
 - TRIM_DATA_SHARE_PATHS：config/resource 声明的数据共享路径。
+- TRIM_SYS_TIMEZONE：系统时区。
 
 更多变量可参考 [环境变量](../core-concepts/environment-variables.md)。
 
@@ -3430,8 +3830,10 @@ esac
 在应用包目录执行：
 
 ```bash
-fnpack build
+fnpack build --nosign
 ```
+
+此处使用支持 `--nosign` 的 fnpack 生成本地调试包。正式发布前，请完成 [应用签名](../quick-started/app-signing.md)，再使用 `fnpack build` 重新打包。
 
 成功后会生成：
 
@@ -3598,3 +4000,4 @@ appcenter-cli stop myapp
 ---
 
 - 上一页: [fnpack](fnpack.md)
+- 下一页: [常见问题](../faq.md)

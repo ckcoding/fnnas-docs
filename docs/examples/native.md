@@ -673,8 +673,10 @@ run("npm install --omit=dev", outDir);
 emptyDir(packServerDir);
 fs.cpSync(outDir, packServerDir, { recursive: true });
 
-run(`fnpack build --directory ${packDir}`);
+run(`fnpack build --nosign --directory ${packDir}`);
 ```
+
+此脚本使用支持 `--nosign` 的 fnpack 生成本地调试包。正式发布时，请按 [应用签名](../quick-started/app-signing.md) 配置证书，并移除打包命令中的 `--nosign`。
 
 执行构建：
 

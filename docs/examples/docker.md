@@ -156,6 +156,7 @@ Compose 文件可以使用飞牛 fnOS 提供的环境变量。常用变量包括
 - TRIM_APPDEST：应用安装后的目标目录。
 - TRIM_PKGVAR：应用运行时数据目录。
 - TRIM_DATA_SHARE_PATHS：config/resource 声明的数据共享路径。
+- TRIM_SYS_TIMEZONE：系统时区。
 
 更多变量可参考 [环境变量](../core-concepts/environment-variables.md)。
 
@@ -280,8 +281,10 @@ esac
 在应用包目录执行：
 
 ```bash
-fnpack build
+fnpack build --nosign
 ```
+
+此处使用支持 `--nosign` 的 fnpack 生成本地调试包。正式发布前，请完成 [应用签名](../quick-started/app-signing.md)，再使用 `fnpack build` 重新打包。
 
 成功后会生成：
 

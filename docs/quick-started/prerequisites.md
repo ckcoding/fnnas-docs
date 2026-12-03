@@ -68,6 +68,8 @@
 
 ## 检查清单
 
+准备正式提交应用时，还需要申请并激活 [开发者中心](https://developer.fnnas.com/console) 账号，准备 OpenSSL 和支持签名的 fnpack，并完成 [应用签名](app-signing.md)。本地入门测试可以先使用 `--nosign` 打包；macOS 首次运行受阻时，参照 [允许执行指引](../cli/fnpack.md#macos-%E9%A6%96%E6%AC%A1%E8%BF%90%E8%A1%8C)。
+
 继续之前，请确认：
 
 - 已准备飞牛 fnOS 测试设备

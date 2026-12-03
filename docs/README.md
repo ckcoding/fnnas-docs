@@ -14,6 +14,10 @@
 
 - [更新日志](update-log.md)
 
+### ai-guide
+
+- [AI 辅助开发](ai-guide.md)
+
 ### 分类页
 
 - [快速开始](category/快速开始.md)
@@ -21,11 +25,16 @@
 - [应用案例](category/应用案例.md)
 - [开发工具](category/开发工具.md)
 
+### faq
+
+- [常见问题](faq.md)
+
 ### 快速开始
 
 - [准备工作](quick-started/prerequisites.md)
 - [创建应用](quick-started/create-application.md)
 - [测试应用](quick-started/test-application.md)
+- [应用签名](quick-started/app-signing.md)
 - [上架应用](quick-started/publish-application.md)
 
 ### 开发指南
@@ -36,7 +45,6 @@
 - [应用权限](core-concepts/privilege.md)
 - [应用资源](core-concepts/resource.md)
 - [应用入口](core-concepts/app-entry.md)
-- [index.cgi](core-concepts/index-cgi.md)
 - [统一网关](core-concepts/gateway-registration.md)
 - [用户向导](core-concepts/wizard.md)
 - [应用依赖](core-concepts/dependency.md)

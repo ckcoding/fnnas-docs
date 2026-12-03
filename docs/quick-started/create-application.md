@@ -2,7 +2,7 @@
 
 > 原始页面: [https://developer.fnnas.com/docs/quick-started/create-application/](https://developer.fnnas.com/docs/quick-started/create-application/)
 
-创建名为 `HelloFnos` 的最小飞牛 fnOS 应用包。该包包含一个通过 `index.cgi` 访问的静态页面，因此不需要应用端口。
+创建名为 `HelloFnos` 的最小飞牛 fnOS 应用包。该包通过统一网关提供一个静态页面。
 
 ---
 
@@ -18,7 +18,8 @@ fnpack create HelloFnos
 - config/privilege：运行用户模式
 - app/www：静态文件
 - app/ui/config：桌面入口
-- app/ui/index.cgi：静态文件的 CGI 入口
+- app/server.py：通过 Unix Socket 提供静态文件
+- cmd/main：启动和停止应用服务
 
 ## 2. 添加静态页面
 
@@ -76,14 +77,17 @@ maintainer="Your Name"
 maintainer_url="https://example.com"
 source="thirdparty"
 platform="all"
-ctl_stop=false
+desktop_uidir=ui
+install_dep_apps=python312
+os_min_version=1.1.3100
+ctl_stop=true
 ```
 
 当前应用可适配不同设备架构，因此 `platform` 设置为 `all`。如果应用包含原生二进制或特定架构依赖，请将 `platform` 设置为支持的架构。
 
-`ctl_stop=false` 会隐藏启动和停止控制，因为当前应用只提供静态页面，不运行后台服务。
+`install_dep_apps=python312` 声明 Python 运行时。`os_min_version=1.1.3100` 是统一网关要求的最低系统版本。`ctl_stop=true` 表示应用有启动、停止和状态检查逻辑。
 
-全部字段请参考 [Manifest](../core-concepts/manifest.md)。
+全部字段请参考 [Manifest](../core-concepts/manifest.md) 和 [运行时环境](../core-concepts/runtime.md)。
 
 ## 4. 配置权限
 
@@ -118,7 +122,10 @@ ctl_stop=false
       "title": "Hello fnOS",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
-      "url": "/cgi/ThirdParty/HelloFnos/index.cgi/",
+      "protocol": "",
+      "gatewayPrefix": "/app/HelloFnos",
+      "gatewaySocket": "app.sock",
+      "url": "/app/HelloFnos",
       "allUsers": true
     }
   }
@@ -127,79 +134,164 @@ ctl_stop=false
 
 添加入口引用的图标文件，例如 `app/ui/images/icon_64.png` 和 `app/ui/images/icon_256.png`。
 
-CGI 入口不声明端口。服务类应用通常通过应用端口或统一网关暴露 UI。
+统一网关入口由 `gatewayPrefix` 和 `gatewaySocket` 决定。`protocol` 和 `port` 不参与统一网关路由。
 
-参考 [应用入口](../core-concepts/app-entry.md)。
+参考 [应用入口](../core-concepts/app-entry.md) 和 [统一网关](../core-concepts/gateway-registration.md)。
 
-## 6. 添加 CGI 入口
+## 6. 添加静态文件服务
 
-创建 `app/ui/index.cgi`：
+创建 `app/server.py`，把网关路径映射到 `www` 目录：
 
-**./app/ui/index.cgi**
+**./app/server.py**
+
+```python
+#!/usr/bin/env python3
+import os
+from http.server import SimpleHTTPRequestHandler
+from socketserver import ThreadingMixIn, UnixStreamServer
+
+PREFIX = os.environ.get("GATEWAY_PREFIX", "/app/HelloFnos")
+WWW_DIR = os.environ["WWW_DIR"]
+SOCKET_PATH = os.environ["SOCKET_PATH"]
+
+class Handler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        path = path.split("?", 1)[0].split("#", 1)[0]
+        if path.startswith(PREFIX):
+            path = path[len(PREFIX):] or "/"
+        if path.endswith("/"):
+            path += "index.html"
+        rel = os.path.normpath(path.lstrip("/"))
+        if rel.startswith(".."):
+            rel = "index.html"
+        return os.path.join(WWW_DIR, rel)
+
+class Server(ThreadingMixIn, UnixStreamServer):
+    daemon_threads = True
+
+if os.path.exists(SOCKET_PATH):
+    os.unlink(SOCKET_PATH)
+
+with Server(SOCKET_PATH, Handler) as httpd:
+    os.chmod(SOCKET_PATH, 0o666)
+    httpd.serve_forever()
+```
+
+服务监听 `app.sock`，只从应用自己的 `www` 目录提供文件。
+
+## 7. 添加启停脚本
+
+创建 `cmd/main`：
+
+**./cmd/main**
 
 ```bash
 #!/bin/bash
 
-BASE_PATH="/var/apps/HelloFnos/target/www"
-URI_NO_QUERY="${REQUEST_URI%%\?*}"
-REL_PATH="/"
+LOG_FILE="${TRIM_PKGVAR}/app.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
 
-case "$URI_NO_QUERY" in
-  *index.cgi*)
-    REL_PATH="${URI_NO_QUERY#*index.cgi}"
+export PATH=/var/apps/python312/target/bin:$PATH
+
+WWW_DIR="${TRIM_APPDEST}/www"
+SOCKET_PATH="${TRIM_APPDEST}/app.sock"
+GATEWAY_PREFIX="/app/HelloFnos"
+
+log_msg() {
+  echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"
+}
+
+check_process() {
+  local pid="$1"
+  kill -0 "$pid" 2>/dev/null
+}
+
+status_app() {
+  if [ -f "$PID_FILE" ]; then
+    local pid
+    pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    if [ -n "$pid" ] && check_process "$pid"; then
+      return 0
+    fi
+    rm -f "$PID_FILE"
+  fi
+
+  return 1
+}
+
+start_app() {
+  if status_app; then
+    return 0
+  fi
+
+  log_msg "Starting HelloFnos..."
+  WWW_DIR="$WWW_DIR" SOCKET_PATH="$SOCKET_PATH" GATEWAY_PREFIX="$GATEWAY_PREFIX" \
+    python3 "${TRIM_APPDEST}/server.py" >> "$LOG_FILE" 2>&1 &
+  echo "$!" > "$PID_FILE"
+}
+
+stop_app() {
+  log_msg "Stopping HelloFnos..."
+
+  if [ ! -f "$PID_FILE" ]; then
+    rm -f "$SOCKET_PATH"
+    return 0
+  fi
+
+  local pid
+  pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+
+  if [ -z "$pid" ] || ! check_process "$pid"; then
+    rm -f "$PID_FILE" "$SOCKET_PATH"
+    return 0
+  fi
+
+  kill -TERM "$pid" 2>> "$LOG_FILE" || true
+
+  local count=0
+  while check_process "$pid" && [ "$count" -lt 10 ]; do
+    sleep 1
+    count=$((count + 1))
+  done
+
+  if check_process "$pid"; then
+    kill -KILL "$pid" 2>> "$LOG_FILE" || true
+  fi
+
+  rm -f "$PID_FILE" "$SOCKET_PATH"
+}
+
+case "$1" in
+  start)
+    start_app
+    ;;
+  stop)
+    stop_app
+    ;;
+  status)
+    if status_app; then
+      exit 0
+    fi
+    exit 3
+    ;;
+  *)
+    echo "Unknown command: $1" > "$TRIM_TEMP_LOGFILE"
+    exit 1
     ;;
 esac
-
-if [ -z "$REL_PATH" ] || [ "$REL_PATH" = "/" ]; then
-  REL_PATH="/index.html"
-fi
-
-TARGET_FILE="${BASE_PATH}${REL_PATH}"
-
-if echo "$TARGET_FILE" | grep -q '\.\.'; then
-  echo "Status: 400 Bad Request"
-  echo "Content-Type: text/plain; charset=utf-8"
-  echo ""
-  echo "Bad Request"
-  exit 0
-fi
-
-if [ ! -f "$TARGET_FILE" ]; then
-  echo "Status: 404 Not Found"
-  echo "Content-Type: text/plain; charset=utf-8"
-  echo ""
-  echo "404 Not Found"
-  exit 0
-fi
-
-case "${TARGET_FILE##*.}" in
-  html|htm) mime="text/html; charset=utf-8" ;;
-  css) mime="text/css; charset=utf-8" ;;
-  js) mime="application/javascript; charset=utf-8" ;;
-  png) mime="image/png" ;;
-  jpg|jpeg) mime="image/jpeg" ;;
-  svg) mime="image/svg+xml" ;;
-  *) mime="application/octet-stream" ;;
-esac
-
-echo "Content-Type: $mime"
-echo ""
-cat "$TARGET_FILE"
 ```
 
-`BASE_PATH` 必须与安装后的应用路径一致。对于 `HelloFnos`，静态文件安装在 `/var/apps/HelloFnos/target/www`。
+脚本会启动 Python 服务，并让它监听 `${TRIM_APPDEST}/app.sock`。请使用环境变量定位安装路径，不要硬编码 `/var/apps/...`。
 
-参考 [index.cgi](../core-concepts/index-cgi.md)。
-
-## 7. 打包应用
+## 8. 打包应用
 
 在项目目录中运行 `fnpack`：
 
 ```bash
-fnpack build
+fnpack build --nosign
 ```
 
-将生成的 `.fpk` 文件安装到飞牛 fnOS 测试设备。
+本例使用支持 `--nosign` 的 fnpack 生成本地调试包。将生成的 `.fpk` 文件安装到飞牛 fnOS 测试设备；正式提交前，请按 [应用签名](app-signing.md) 配置证书并重新签名打包。
 
 ## 下一步
 

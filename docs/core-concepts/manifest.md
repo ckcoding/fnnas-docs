@@ -64,6 +64,18 @@
 
 不监听固定端口的应用可以省略 `service_port`，或在适合的情况下设置 `checkport=false`。
 
+飞牛 fnOS `1.2.1200` 及以上支持在 `service_port` 中填写多个端口，以及使用向导变量。使用这些能力时，请设置 `os_min_version=1.2.1200`。
+
+多个端口用英文逗号分隔。启动前会检查声明的全部端口，任一端口被占用时，应用无法启动。
+
+通过向导让用户填写端口时，可以写成 `${wizard_port}`，系统仍会在启动前做端口检查。
+
+**manifest**
+
+```ini
+service_port=${wizard_http_port},${wizard_https_port}
+```
+
 ## 授权
 
 - `disable_authorization_path`：控制应用设置页是否显示授权目录设置。
